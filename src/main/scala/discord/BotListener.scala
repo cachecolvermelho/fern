@@ -1,0 +1,18 @@
+package discord
+
+import org.apache.pekko.actor.typed.ActorRef
+import org.apache.pekko.actor.typed.scaladsl.Behaviors
+import net.dv8tion.jda.api.hooks.ListenerAdapter
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent
+import actors.CommandActor
+
+class BotListener(commandActor: ActorRef[CommandActor.CommandMessage]) extends ListenerAdapter {
+
+  override def onSlashCommandInteraction(event: SlashCommandInteractionEvent): Unit = {
+    event.getName match {
+      case "ping" => commandActor ! CommandActor.Ping(event)
+      case _ =>
+        event.reply("Comando desconhecido!").setEphemeral(true).queue()
+    }
+  }
+}
