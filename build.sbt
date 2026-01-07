@@ -18,6 +18,9 @@ lazy val root = (project in file("."))
       "ch.qos.logback" % "logback-classic" % "1.4.14",
 
       // JDA (Discord)
-      "net.dv8tion" % "JDA" % "5.0.0-beta.24"
+      "net.dv8tion" % "JDA" % "5.0.0-beta.24",
+
+      "io.circe" %% "circe-parser" % "0.14.6"
+
     )
   )

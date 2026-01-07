@@ -11,8 +11,9 @@ class BotListener(commandActor: ActorRef[CommandActor.CommandMessage]) extends L
   override def onSlashCommandInteraction(event: SlashCommandInteractionEvent): Unit = {
     event.getName match {
       case "ping" => commandActor ! CommandActor.Ping(event)
-      case _ =>
-        event.reply("Comando desconhecido!").setEphemeral(true).queue()
+      case "process" => 
+        val jsonMsg = event.getOption("json").getAsString
+        commandActor ! CommandActor.Process(jsonMsg, event)
     }
   }
 }

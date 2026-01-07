@@ -1,5 +1,8 @@
 package actors
 
+import io.circe.parser._
+import io.circe.Json
+
 import org.apache.pekko.actor.typed.Behavior
 import org.apache.pekko.actor.typed.scaladsl.Behaviors
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
@@ -9,12 +12,37 @@ object CommandActor {
 
   sealed trait CommandMessage
   case class Ping(event: SlashCommandInteractionEvent) extends CommandMessage
+  case class Process(json: String, event: SlashCommandInteractionEvent)
+    extends CommandMessage
     
   def apply(): Behavior[CommandMessage] = Behaviors.receive { (context, message) =>
     message match {
         case Ping(event) =>
         event.reply("Pong!").queue()
-        context.log.info("Comando /ping processado")
+
+        case Process(jsonMsg, event) => 
+          parse(jsonMsg) match {
+            case Left(err) => 
+              event.reply("That's not a JSON.").setEphemeral(true).queue()
+            
+            case Right(json) => 
+              json.asObject match {
+                case Some(obj) => 
+                  val fields: Map[String, Json] = obj.toMap
+
+                  val result = fields
+                    .map { case (key, value) => 
+                      s"$key: ${value.noSpaces}"  
+                    }
+                    .mkString("\n")
+
+                  event.reply(result).queue()
+
+                case None =>
+                  event.reply("That's not a JSON.").setEphemeral(true).queue()
+              }
+          }
+        
     }
     Behaviors.same
   }

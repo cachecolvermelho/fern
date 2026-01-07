@@ -3,6 +3,7 @@ import org.apache.pekko.actor.typed.scaladsl.Behaviors
 import net.dv8tion.jda.api.JDABuilder
 import net.dv8tion.jda.api.entities.Activity
 import net.dv8tion.jda.api.interactions.commands.build.Commands
+import net.dv8tion.jda.api.interactions.commands.OptionType
 
 import actors.CommandActor
 import discord.BotListener
@@ -16,14 +17,16 @@ object Main extends App {
   val jda = JDABuilder.createDefault(token)
     .enableIntents(net.dv8tion.jda.api.requests.GatewayIntent.MESSAGE_CONTENT)
     .addEventListeners(new BotListener(actorSystem))
-    .setActivity(Activity.playing("Com Pekko!"))
+    .setActivity(Activity.playing("with Pekko!"))
     .build()
 
   jda.awaitReady()
   println("Bot online!")
 
   jda.updateCommands().addCommands(
-    Commands.slash("ping", "Responde Pong!")
+    Commands.slash("ping", "Responds Pong!"),
+    Commands.slash("process", "Process a JSON")
+    .addOption(OptionType.STRING, "json", "JSON", true)
   ).queue()
 
   while (true) {
