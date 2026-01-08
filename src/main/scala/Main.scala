@@ -26,7 +26,9 @@ object Main extends App {
   jda.updateCommands().addCommands(
     Commands.slash("ping", "Responds Pong!"),
     Commands.slash("process", "Process a JSON")
-    .addOption(OptionType.STRING, "json", "JSON", true)
+    .addOption(OptionType.STRING, "json", "JSON", true),
+    Commands.slash("diceroll", "Roll a dice")
+    .addOption(OptionType.STRING, "dice", "Dice (example: 1d20 rolls 1 dice with 20 faces)")
   ).queue()
 
   while (true) {

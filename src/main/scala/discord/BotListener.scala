@@ -14,6 +14,9 @@ class BotListener(commandActor: ActorRef[CommandActor.CommandMessage]) extends L
       case "process" => 
         val jsonMsg = event.getOption("json").getAsString
         commandActor ! CommandActor.Process(jsonMsg, event)
+      case "diceroll" =>
+        val dice = event.getOption("dice").getAsString
+        commandActor ! CommandActor.DiceRoll(dice, event)
     }
   }
 }
